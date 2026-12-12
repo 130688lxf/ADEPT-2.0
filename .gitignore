@@ -66,3 +66,9 @@ datasets/
 # ADEPT web workspace and local Streamlit secrets
 workspace/
 .streamlit/secrets.toml
+
+# Include frozen aggregate manuscript-reference results (not individual-level data).
+!research_reproducibility/genetic/results/
+!research_reproducibility/genetic/results/*.csv
+!research_reproducibility/genetic/results/*.json
+!research_reproducibility/genetic/results/*.xlsx

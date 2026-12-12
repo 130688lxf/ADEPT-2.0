@@ -23,7 +23,10 @@ def resolve_source(name: str, legacy_path: str) -> str:
         return str(bundled)
     if Path(legacy_path).exists():
         return legacy_path
-    raise FileNotFoundError(f"Cannot find source archive {name}; place it in source_archives/ or /mnt/data/files/")
+    # Defer the missing-input error until an actual analysis is requested.
+    # This keeps --help and source inspection usable without bundling
+    # individual-level study archives in the public software repository.
+    return str(bundled)
 
 SOURCES = {
     "Duroc pig": (resolve_source("13_fixed_ci_duroc.zip", "/mnt/data/files/13_fixed_ci_duroc.zip"), ["A", "AD", "ADE"]),

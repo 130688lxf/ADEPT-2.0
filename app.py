@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ADEPT 2.0 web workspace (initial integrated prototype)."""
+"""ADEPT 2.0 English research-software workspace."""
 from __future__ import annotations
 
 import gzip
@@ -16,6 +16,10 @@ from typing import Optional
 
 import pandas as pd
 import streamlit as st
+
+from mating_engine.pair_results import summarise_pair_folds
+from reporting.report_builder import build_project_report
+from research_reproducibility.genetic.results_view import load_frozen_maxT_results
 
 ROOT = Path(__file__).resolve().parent
 WORKSPACE_ROOT = ROOT / "workspace"
@@ -152,6 +156,12 @@ def assistant_message(question: str, paths: dict) -> str:
         if not paths.get("checkpoint"):
             return "Open **Image Phenotyping**, upload a ZIP of shell images and a compatible trained checkpoint, then run Full-model inference to produce ROI masks and a %PP phenotype CSV."
         return "A checkpoint is present. Open **Image Phenotyping** to run inference. Afterward, inspect the predicted masks and confirm exact sample-ID matches before merging %PP into the phenotype table."
+    if any(k in q for k in ("max-t", "maxt", "multiple testing", "joint inference")):
+        return "Open Advanced Results → Joint max-T Reference to inspect the frozen 33-contrast manuscript result. It is an archived result for the original study populations, not a transferable calibration for a new dataset."
+    if any(k in q for k in ("snp pair", "snp-pair", "pair validation", "five of five", "5/5")):
+        return "Open Advanced Results → SNP Pair Results and upload an existing per-pair/per-fold CSV. ADEPT applies the five-of-five positive predictive-increment rule without refitting models or rerunning candidate discovery."
+    if any(k in q for k in ("report", "export")):
+        return "Open Run Center and select Generate English project report. ADEPT will inventory existing inputs and outputs without rerunning any analysis."
     if any(k in q for k in ("calibration", "null", "power", "simulation")):
         return "The existing calibration routines are carried over. ADEPT does not run them during installation or package checks. For a new dataset, calibration is optional in the current interface; if it is not run or supplied, negative screens remain labelled UNCALIBRATED."
     return "I can guide the current workflow: data intake, image-based %PP extraction, genomic preflight, single-trait analysis, and output review. This initial assistant is rule-based and does not invent or alter statistical results."
@@ -161,14 +171,14 @@ def assistant_message(question: str, paths: dict) -> str:
 with st.sidebar:
     st.markdown("<div class='adept-kicker'>Genomic breeding workspace</div>", unsafe_allow_html=True)
     st.title("ADEPT 2.0")
-    st.caption(f"{VERSION} · Initial integrated prototype")
+    st.caption(f"{VERSION} · Integrated research release")
     project_name = st.text_input("Project name", value=st.session_state.get("project_name", "My_Breeding_Project"))
     st.session_state["project_name"] = project_name
     PATHS = project_paths(project_name)
     st.caption(f"Workspace: `{PATHS['root'].relative_to(ROOT)}`")
     page = st.radio(
         "Navigation",
-        ["Overview", "Data Intake", "Image Phenotyping", "Genomic Workflow", "Run Center", "Workflow Assistant", "Documentation"],
+        ["Overview", "Data Intake", "Image Phenotyping", "Genomic Workflow", "Advanced Results", "Run Center", "Workflow Assistant", "Documentation"],
         label_visibility="collapsed",
     )
 
@@ -180,7 +190,7 @@ with c1:
     st.markdown("<div class='adept-kicker'>Intelligent genomic breeding decision support</div>", unsafe_allow_html=True)
     st.title(page)
 with c2:
-    st.metric("Project status", "Prototype")
+    st.metric("Project status", "Integrated")
 
 if page == "Overview":
     st.markdown(
@@ -363,23 +373,36 @@ elif page == "Image Phenotyping":
         pp_df = pd.read_csv(pp_path)
         st.dataframe(pp_df.head(20), use_container_width=True)
         st.download_button("Download phenotype_results.csv", Path(pp_path).read_bytes(), file_name="phenotype_results.csv", mime="text/csv")
-        if SESSION_PATHS.get("phenotype") and st.button("Merge %PP into phenotype table using exact sample IDs"):
+        if SESSION_PATHS.get("phenotype"):
             pheno_df = pd.read_csv(SESSION_PATHS["phenotype"])
             id_col = pheno_df.columns[0]
-            if pp_df["sample"].duplicated().any():
+            if pheno_df[id_col].duplicated().any():
+                st.error("Duplicate phenotype IDs detected. A one-to-one %PP merge cannot be performed.")
+            elif pp_df["sample"].duplicated().any():
                 st.error("Duplicate image sample IDs detected. Merge was not performed.")
             else:
-                merged = pheno_df.merge(pp_df[["sample", "PP_percent"]], left_on=id_col, right_on="sample", how="left", validate="one_to_one")
-                matched = int(merged["PP_percent"].notna().sum())
-                st.write(f"Exact ID matches: {matched:,} / {len(merged):,}")
-                if matched == 0:
-                    st.error("No exact sample-ID matches. The original phenotype table was not changed.")
-                else:
-                    merged = merged.drop(columns=["sample"])
+                merged_preview = pheno_df.merge(
+                    pp_df[["sample", "PP_percent"]], left_on=id_col, right_on="sample",
+                    how="left", validate="one_to_one"
+                )
+                matched = int(merged_preview["sample"].notna().sum())
+                unmatched = int(len(merged_preview) - matched)
+                empty_roi = int((merged_preview["sample"].notna() & merged_preview["PP_percent"].isna()).sum())
+                st.write(f"Exact ID matches: {matched:,} / {len(merged_preview):,}; unmatched phenotype IDs: {unmatched:,}; matched images with missing %PP (e.g. EMPTY_ROI): {empty_roi:,}")
+                allow_partial = False
+                if unmatched:
+                    allow_partial = st.checkbox(
+                        "I have reviewed the unmatched IDs and explicitly allow a partial %PP merge.",
+                        key="confirm_partial_pp_merge"
+                    )
+                    st.warning("Partial matching is blocked by default. Confirm the unmatched IDs before creating a merged table.")
+                can_merge = matched > 0 and (unmatched == 0 or allow_partial)
+                if st.button("Save merged phenotype table", disabled=not can_merge, key="save_pp_merge"):
+                    merged = merged_preview.drop(columns=["sample"])
                     merged_path = PATHS["inputs"] / "phenotypes_with_PP.csv"
                     merged.to_csv(merged_path, index=False)
                     SESSION_PATHS["phenotype_with_pp"] = str(merged_path)
-                    st.success(f"Merged table saved separately: {merged_path.name}. Original phenotype data remain unchanged.")
+                    st.success(f"Merged table saved separately: {merged_path.name}. {matched:,} records matched; {unmatched:,} remain missing. Original phenotype data remain unchanged.")
         merged_path_text = SESSION_PATHS.get("phenotype_with_pp")
         if merged_path_text and Path(merged_path_text).exists():
             if st.checkbox("Use the merged %PP table for the next genomic workflow", key="activate_pp_table"):
@@ -396,18 +419,20 @@ elif page == "Genomic Workflow":
         pheno_df, id_col, available_traits = read_phenotypes(Path(phenotype_path))
         g1, g2 = st.columns(2)
         with g1:
-            species = st.selectbox("Population / species profile", ["H. cumingii", "Duroc pig", "Rice", "Arabidopsis", "Other"])
+            species = st.selectbox("Population / species profile", ["H. cumingii", "Duroc pig", "Rice", "Other (experimental)"])
             traits = st.multiselect("Traits to analyse independently", available_traits, default=available_traits[:1])
         with g2:
             seed = st.number_input("Random seed", min_value=1, max_value=2_147_483_647, value=2024, step=1)
             min_n = st.number_input("Minimum sample size", min_value=20, max_value=100000, value=100, step=10)
         st.info("Multiple selected traits are processed as separate single-trait analyses. No multi-trait selection index or joint multi-trait mating plan is generated.")
+        st.warning("For new datasets, the current general engine provides a preliminary stability/calibration screen. It does not automatically apply the manuscript's 33-contrast max-T family to new data. Treat its component decisions as provisional unless the matching joint-inference analysis has also been completed.")
+        if species == "Other (experimental)":
+            st.warning("The Other profile is experimental. Confirm genotype coding, species-specific capability assumptions, and simulation parameters before interpreting results.")
         profile = {
             "H. cumingii": {"tag": "hcu", "h2_sim": 0.50, "levels": [0.0, 0.05, 0.15, 0.30, 0.50]},
             "Duroc pig": {"tag": "duroc", "h2_sim": 0.30, "levels": [0.0, 0.05, 0.15]},
             "Rice": {"tag": "rice", "h2_sim": 0.60, "levels": [0.0, 0.05, 0.15, 0.30, 0.50]},
-            "Arabidopsis": {"tag": "arabidopsis", "h2_sim": 0.60, "levels": [0.0, 0.05, 0.15, 0.30, 0.50]},
-            "Other": {"tag": "custom", "h2_sim": 0.50, "levels": [0.0, 0.05, 0.15, 0.30, 0.50]},
+            "Other (experimental)": {"tag": "custom", "h2_sim": 0.50, "levels": [0.0, 0.05, 0.15, 0.30, 0.50]},
         }[species]
         st.subheader("Analysis protocol")
         a, b, c = st.columns(3)
@@ -510,6 +535,86 @@ elif page == "Genomic Workflow":
                     else:
                         st.error(f"Genomic workflow exited with code {code}. Review the log and manifest.")
 
+elif page == "Advanced Results":
+    st.markdown("Review archived manuscript inference and post-process completed SNP-pair validation results. No bootstrap, model fitting, or pair discovery is launched from this page.")
+    tab_maxt, tab_pairs = st.tabs(["Joint max-T Reference", "SNP Pair Results"])
+
+    with tab_maxt:
+        st.subheader("Frozen 33-contrast joint max-T results")
+        try:
+            maxt_df, maxt_meta = load_frozen_maxT_results()
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Contrasts", f"{len(maxt_df)}")
+            m2.metric("Bootstrap replicates", f"{int(maxt_meta['replicates']):,}")
+            m3.metric("95% max-T critical value", f"{float(maxt_meta['maxT_critical_95']):.4f}")
+            species_options = sorted(maxt_df["species"].dropna().unique().tolist())
+            selected_species = st.multiselect("Species", species_options, default=species_options, key="maxt_species_filter")
+            view = maxt_df[maxt_df["species"].isin(selected_species)].copy()
+            trait_options = sorted(view["trait"].dropna().unique().tolist())
+            selected_traits = st.multiselect("Traits", trait_options, default=trait_options, key="maxt_trait_filter")
+            view = view[view["trait"].isin(selected_traits)]
+            show_cols = ["species", "trait", "contrast", "estimate", "simultaneous_95CI_low",
+                         "simultaneous_95CI_high", "maxT_FWER_adjusted_p_two_sided",
+                         "positive_increment_supported"]
+            st.dataframe(view[show_cols], use_container_width=True, hide_index=True)
+            st.download_button("Download frozen 33-contrast max-T CSV", maxt_df.to_csv(index=False).encode("utf-8"),
+                               file_name="joint_maxT_33_contrasts.csv", mime="text/csv")
+            with st.expander("Analysis metadata and scope"):
+                st.json(maxt_meta)
+            st.warning("These are frozen results from the original manuscript populations. They are not recalculated for your current project and must not be transferred to a new population. The final component-admission rule also requires a positive mean increment and at least 16/20 positive development partitions; this max-T table alone is not the complete admission decision.")
+        except Exception as exc:
+            st.error(f"Frozen max-T reference could not be loaded: {exc}")
+
+    with tab_pairs:
+        st.subheader("Import completed per-pair / per-fold evaluations")
+        st.markdown("Upload the existing pair-level CSV from the completed five-fold evaluation. ADEPT only summarises the existing values; it does not nominate SNP pairs, refit REML models, rerun cross-validation, or calculate SNP-level significance.")
+        pair_file = st.file_uploader("Per-pair / per-fold result CSV", type=["csv"], key="pair_per_fold_upload")
+        if pair_file is not None:
+            pair_input = save_upload(pair_file, PATHS["inputs"] / "pair_per_fold_results.csv")
+            st.caption(f"Saved to {pair_input.relative_to(ROOT)}")
+            try:
+                raw_pairs = pd.read_csv(pair_input)
+                st.write(f"Input records: {len(raw_pairs):,}")
+                st.dataframe(raw_pairs.head(10), use_container_width=True, hide_index=True)
+                if st.button("Summarise five-fold SNP-pair retention", type="primary", key="summarise_pairs"):
+                    summary, formal, audit = summarise_pair_folds(raw_pairs)
+                    pair_out = PATHS["results"] / "snp_pair_analysis"
+                    pair_out.mkdir(parents=True, exist_ok=True)
+                    summary_path = pair_out / "pair_retention_summary.csv"
+                    formal_path = pair_out / "selected_pairs_5of5_interchromosomal.csv"
+                    audit_path = pair_out / "pair_retention_audit.json"
+                    summary.to_csv(summary_path, index=False)
+                    formal.to_csv(formal_path, index=False)
+                    audit_path.write_text(json.dumps(audit, indent=2), encoding="utf-8")
+                    SESSION_PATHS["pair_summary"] = str(summary_path)
+                    SESSION_PATHS["pair_formal"] = str(formal_path)
+                    SESSION_PATHS["pair_audit"] = str(audit_path)
+                    st.success("Existing pair results summarised. No model fitting or candidate discovery was run.")
+                    st.json(audit)
+                    st.subheader("Five-of-five pair retention")
+                    st.dataframe(summary, use_container_width=True, hide_index=True)
+                    st.subheader("Interchromosomal MULT candidates pending the trait-level admission gate")
+                    st.dataframe(formal, use_container_width=True, hide_index=True)
+                    st.download_button("Download pair retention summary", summary.to_csv(index=False).encode("utf-8"),
+                                        file_name="pair_retention_summary.csv", mime="text/csv")
+                    st.download_button("Download interchromosomal MULT pairs", formal.to_csv(index=False).encode("utf-8"),
+                                        file_name="selected_pairs_5of5_interchromosomal.csv", mime="text/csv")
+            except Exception as exc:
+                st.error(f"Pair result import or validation failed: {exc}")
+        pair_summary_path = SESSION_PATHS.get("pair_summary")
+        if pair_summary_path and Path(pair_summary_path).exists():
+            st.divider()
+            st.subheader("Previously processed pair results")
+            ps = pd.read_csv(pair_summary_path)
+            st.dataframe(ps, use_container_width=True, hide_index=True)
+            st.download_button("Download saved pair summary", Path(pair_summary_path).read_bytes(),
+                               file_name="pair_retention_summary.csv", mime="text/csv", key="download_saved_pairs")
+            formal_path = SESSION_PATHS.get("pair_formal")
+            if formal_path and Path(formal_path).exists():
+                st.subheader("Saved interchromosomal MULT candidates pending the trait-level admission gate")
+                st.dataframe(pd.read_csv(formal_path), use_container_width=True, hide_index=True)
+        st.info("Interpretation: five-of-five retention is a predictive prioritisation criterion, not a SNP-level significance test or FDR-controlled discovery. Formal routing also requires the trait-level aggregate epistatic component to pass the separate ADEPT admission rule.")
+
 elif page == "Run Center":
     st.markdown("Review outputs generated inside the current project workspace.")
     result_root = PATHS["results"]
@@ -529,6 +634,23 @@ elif page == "Run Center":
             else:
                 st.code(p.read_text(encoding="utf-8", errors="replace")[-20000:])
             st.download_button("Download selected file", p.read_bytes(), file_name=p.name)
+    st.divider()
+    st.subheader("English project report")
+    if st.button("Generate English project report", type="primary", use_container_width=True):
+        try:
+            md_report, html_report = build_project_report(PATHS["root"])
+            SESSION_PATHS["report_md"] = str(md_report)
+            SESSION_PATHS["report_html"] = str(html_report)
+            st.success("Report generated from existing workspace files. No analysis was rerun.")
+        except Exception as exc:
+            st.error(f"Report generation failed: {exc}")
+    for key, label, mime in (("report_md", "Download Markdown report", "text/markdown"),
+                             ("report_html", "Download HTML report", "text/html")):
+        report_path = SESSION_PATHS.get(key)
+        if report_path and Path(report_path).exists():
+            st.download_button(label, Path(report_path).read_bytes(), file_name=Path(report_path).name,
+                               mime=mime, key=f"{key}_download")
+
     log_files = sorted(PATHS["logs"].glob("*.log"))
     if log_files:
         st.subheader("Execution logs")
@@ -558,12 +680,15 @@ elif page == "Documentation":
         ("Image phenotyping", ROOT / "docs" / "IMAGE_PHENOTYPING.md"),
         ("Implementation status", ROOT / "docs" / "IMPLEMENTATION_STATUS.md"),
         ("Statistical protocol", ROOT / "docs" / "STATISTICAL_PROTOCOL.md"),
+        ("Research results and pair processing", ROOT / "docs" / "ADVANCED_RESULTS.md"),
+        ("GitHub update guide", ROOT / "docs" / "GITHUB_UPDATE.md"),
+        ("Build verification", ROOT / "docs" / "BUILD_VERIFICATION.md"),
     ]
     for label, path in docs:
         if path.exists():
             with st.expander(label):
                 st.markdown(path.read_text(encoding="utf-8", errors="replace"))
-    st.warning("The current package is an initial integration prototype. See Implementation Status for explicit boundaries and unimplemented workflows.")
+    st.warning("ADEPT 2.0 is an initial integrated research-software release. See Implementation Status for explicit boundaries and workflows that remain optional or dataset-dependent.")
 
 st.divider()
-st.caption("ADEPT 2.0 · English-language prototype · Local processing only · Study data remain in the project workspace")
+st.caption("ADEPT 2.0 · English-language research software · Local processing only · Study data remain in the project workspace")

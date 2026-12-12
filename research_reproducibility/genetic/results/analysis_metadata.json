@@ -1,0 +1,17 @@
+{
+  "method": "joint, two-sided studentized max-T individual bootstrap",
+  "family_size": 33,
+  "replicates": 20000,
+  "random_seed": 20261206,
+  "maxT_critical_95": 3.2018341782077835,
+  "familywise_alpha": 0.05,
+  "resampling": "within species, stratified by trait-observation pattern; fixed stratum sizes; common individual resamples across traits/models/fits; species resampled independently",
+  "estimand": "mean paired test-set PCC increment across 20 matched fitted models per trait",
+  "scope": "conditional on fitted models; retrospective frozen test sets; individual-level sampling reference",
+  "notes": [
+    "No model refitting was performed.",
+    "The 33-member family comprises 8 pig, 20 mussel, and 5 rice component contrasts.",
+    "The max-T intervals control family-wise error across all 33 contrasts under the joint bootstrap approximation.",
+    "Genomic relatedness remains a separate limitation/sensitivity consideration; these intervals do not establish pedigree-independent validation."
+  ]
+}

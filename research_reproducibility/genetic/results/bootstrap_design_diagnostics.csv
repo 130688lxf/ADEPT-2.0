@@ -1,0 +1,20 @@
+species,trait,n_test,n_fits,n_models,n_unique_ids_in_species_union,n_missingness_patterns
+Duroc pig,BF,559,20,3,560,3
+Duroc pig,LMD,559,20,3,560,3
+Duroc pig,ELMP,559,20,3,560,3
+Duroc pig,RTN,559,20,3,560,3
+Hyriopsis cumingii,SL,120,20,3,120,1
+Hyriopsis cumingii,TSH,120,20,3,120,1
+Hyriopsis cumingii,AARRL,120,20,3,120,1
+Hyriopsis cumingii,SH,120,20,3,120,1
+Hyriopsis cumingii,ShW,120,20,3,120,1
+Hyriopsis cumingii,BW,120,20,3,120,1
+Hyriopsis cumingii,sW,120,20,3,120,1
+Hyriopsis cumingii,SWR,120,20,3,120,1
+Hyriopsis cumingii,dE,120,20,3,120,1
+Hyriopsis cumingii,%PP,120,20,3,120,1
+Rice,Alkali spreading value,75,20,2,79,10
+Rice,Amylose content,74,20,2,79,10
+Rice,Blast resistance,72,20,2,79,10
+Rice,Plant height,71,20,2,79,10
+Rice,Protein content,73,20,2,79,10

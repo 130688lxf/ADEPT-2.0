@@ -1,13 +1,14 @@
 # Changelog
 
-## 2.0.0-preview.1
+## 2.0.0 — Initial integrated release
 
-- Added an English Streamlit workspace for project setup, data intake, image phenotyping, genomic workflow configuration, preflight checks, and output review.
-- Carried forward the existing ADEPT genomic research modules without repeating large calibration, bootstrap, max-T, or training runs.
-- Replaced the packaged seed-42 and seed-123 segmentation training runners with the versions recorded in the 2026-12-12 final handoff manifest.
-- Added the seed-1024 runner and seed-specific training launchers from the final handoff archive.
-- Retained the standalone 33-contrast joint max-T reproducibility source separately from the web workflow.
-- Updated exposed orchestration defaults to the final study settings where supported by the existing driver.
-- Disabled allocation by default and added safeguards requiring a separate breeding panel and explicit, complete sex assignments.
-- Added English documentation, protocol references, input templates, and GitHub publishing instructions.
-- Performed lightweight static syntax and configuration checks only; no large-scale scientific computation was repeated.
+- Added an English Streamlit workspace for project setup, data intake, image phenotyping, genomic workflows, advanced results, output review, and report generation.
+- Carried forward existing genomic research modules without repeating large calibration, bootstrap, max-T, or training runs.
+- Retained the final seed-42, seed-123, and seed-1024 image-segmentation runners from the 2026-12-12 handoff package.
+- Added the frozen 33-contrast joint max-T aggregate result table and metadata as a read-only reference; the 20,000-replicate analysis is not rerun by the interface.
+- Added a five-fold SNP-pair result post-processor for completed per-pair/per-fold CSV files.
+- Added English Markdown and HTML project report generation from existing workspace outputs.
+- Strengthened %PP sample-ID matching: partial merges require explicit confirmation and the original phenotype file remains unchanged.
+- Added CLI commands for pair-result post-processing and report generation.
+- Added lightweight tests for pair retention, frozen max-T integrity, and report generation.
+- No large-scale calibration, bootstrap, max-T, model fitting, SNP discovery, image training, or full-checkpoint inference was run during this integration pass.

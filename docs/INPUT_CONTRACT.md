@@ -42,3 +42,7 @@ The image-phenotyping workflow accepts shell images and a selected trained segme
 - Images are converted to RGB and resized to 512 × 688 by default.
 - Purple RGB bounds are inclusive: R 60–160, G 30–70, B 60–130.
 - An empty ROI is flagged as `EMPTY_ROI` and has a missing %PP value, not zero.
+
+## Existing SNP-pair per-fold results
+
+The Advanced Results page accepts an existing per-pair/per-fold CSV for lightweight post-processing. Required fields are `trait`, `snp_i`, `snp_j`, `seed` or `fold`, and `d_vs_AGG` or `delta_pcc`. The five-of-five rule requires exactly five distinct evaluation folds with finite positive increments in all five. The increment must compare the pair-augmented model with the intended aggregate baseline (`A + D + MULT_t` for the manuscript's primary pair workflow). For formal interchromosomal MULT routing, the input must also include `type` and either `is_trans` or both chromosome columns. The importer does not discover pairs or fit models.

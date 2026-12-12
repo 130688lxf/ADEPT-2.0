@@ -1,12 +1,12 @@
 # Statistical Protocol Reference
 
-This document records the main protocol values used in the final ADEPT manuscript. It is a reference for configuration and software integration. It does not imply that every listed analysis is already wired into the web interface.
+This document records the manuscript protocol and the integration boundaries. It does not imply that every analysis is automatically rerun for each user dataset.
 
 ## Core trait-wise evaluation
 
 - Development/test allocation: 80% / 20%.
 - Within the development set: 20 repeated random training-validation partitions.
-- Predictive-stability criterion: mean paired predictive-correlation increment must be positive, with positive increments in at least 80% of partitions.
+- Predictive-stability criterion: positive mean paired predictive-correlation increment and at least 80% positive partitions (16/20).
 - Dominance comparison: A + D versus A.
 - Epistasis comparison in pig and mussel panels: A + D + MULT_t versus A + D.
 - Epistasis comparison when dominance is blocked: A + MULT_t versus A.
@@ -14,28 +14,36 @@ This document records the main protocol values used in the final ADEPT manuscrip
 
 ## Conditional calibration
 
-- 100 simulated phenotypes per target-scenario cell.
+- 100 simulated phenotypes per target-scenario cell in the manuscript protocol.
 - Pig total simulated heritability: 0.30; tested injected fractions: 0, 0.05, 0.15.
 - Mussel total simulated heritability: 0.50; tested injected fractions: 0, 0.05, 0.15, 0.30, 0.50.
 - Rice total simulated heritability: 0.60; tested injected fractions: 0, 0.05, 0.15, 0.30, 0.50.
 - Conditional alternative-component backgrounds are used for pig and mussel dominance/epistasis calibration.
-- If calibration is not supplied or run, negative screens remain `UNCALIBRATED`.
+- If calibration is not supplied or run for a new dataset, negative screens remain `UNCALIBRATED`.
+- Package checks do not run calibration simulations.
 
 ## Joint max-T inference
 
 - Prespecified family: 33 trait-component contrasts.
 - Bootstrap replicates: 20,000.
-- Resampling is performed within species and stratified by trait-observation pattern; species are resampled independently.
-- Final component admission requires positive mean test-set increment, at least 80% positive development partitions, and a simultaneous 95% max-T interval with lower bound above zero.
-- The reproducibility source is stored separately at `research_reproducibility/genetic/adept_13_joint_maxT.py` and is not automatically run by the UI.
+- Resampling is within species and stratified by trait-observation pattern; species are resampled independently.
+- The frozen manuscript output is in `research_reproducibility/genetic/results/`.
+- The web interface displays that frozen result without rerunning the bootstrap.
+- The result is specific to the original study populations and is not transferable to new datasets.
+- Final component admission also requires a positive mean paired increment and at least 16/20 positive development partitions.
+
+## Arabidopsis locus-specific assessment
+
+The manuscript FRI × FLC analysis is a locus-specific interaction assessment and is not part of the generic trait-wise workflow exposed in the current UI. Do not substitute the generic A/D/E workflow for that analysis.
 
 ## SNP-pair prioritisation
 
 - Five prespecified training partitions are used for candidate nomination.
 - The 30 highest-ranked pairs from each partition are pooled and deduplicated per trait.
-- Candidate pairs are retained only when the paired predictive increment is finite and positive in all five held-out evaluations.
-- The five-of-five criterion is a predictive prioritisation rule, not a conventional SNP-level significance test.
-- The web interface does not yet orchestrate the full SNP-pair discovery and validation workflow end to end.
+- Candidate pairs are retained only when the paired predictive increment is finite and positive in all five evaluations.
+- The included UI post-processor accepts existing per-pair/per-fold results and applies the five-of-five rule; it does not rerun discovery or REML.
+- Five-of-five retention is predictive prioritisation, not pair-level significance or FDR control.
+- Formal interchromosomal MULT routing requires an explicit trans-chromosomal flag or chromosome columns and is still conditional on trait-level aggregate epistasis admission.
 
 ## Exploratory H. cumingii allocation
 
@@ -49,4 +57,4 @@ This document records the main protocol values used in the final ADEPT manuscrip
 
 ## Interpretation boundary
 
-The protocol values above are manuscript reference values. The existing source modules were not all rewritten or revalidated during this packaging pass. Review `IMPLEMENTATION_STATUS.md` before treating any output from the integrated prototype as a full reproduction of every manuscript analysis.
+The software preserves existing research modules and exposes selected workflows. Users must review the preflight manifest, data provenance, model assumptions, and output status before interpretation. A successful program exit is not a substitute for biological or statistical validation.

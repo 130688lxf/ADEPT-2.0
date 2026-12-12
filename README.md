@@ -1,29 +1,17 @@
 # ADEPT 2.0
 
 **An Intelligent Genomic Breeding Decision-Support Agent**  
-Version: `2.0.0-preview.1`  
-Release type: initial integrated prototype  
+Version: `2.0.0`  
 Interface and documentation language: English
 
-ADEPT connects image-derived phenotype extraction, genotype capability checks, trait-wise genomic evaluation, candidate SNP-pair prioritisation, and constrained mating workflows through a local web interface and reusable command-line modules.
+ADEPT connects image-derived phenotype extraction, genotype capability checks, trait-wise genomic evaluation, SNP-pair result review, and constrained single-trait mating workflows through a local web interface and reusable command-line modules.
 
-> **Important release boundary**  
-> This is an initial integration prototype assembled from the existing ADEPT research code and the latest available image-segmentation handoff sources. It is intended for code handoff, interface review, and continued development. It is not yet a fully validated, production-ready, species-independent breeding platform. Read `docs/IMPLEMENTATION_STATUS.md` before interpreting outputs.
+> **Research-software scope**  
+> ADEPT 2.0 is an initial integrated research-software release. It carries forward existing study code and adds a unified workspace, frozen max-T result review, five-fold SNP-pair post-processing, and English project reports. It is not a validated commercial platform or a universally validated species-independent product. Read `docs/IMPLEMENTATION_STATUS.md` before interpreting outputs.
 
 ## 1. Start the web interface
 
 Python 3.10 or later is recommended.
-
-### Linux / macOS
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-pip install -r requirements-ui.txt
-streamlit run app.py
-```
 
 ### Windows PowerShell
 
@@ -36,15 +24,30 @@ pip install -r requirements-ui.txt
 streamlit run app.py
 ```
 
-The browser opens the local ADEPT workspace. Study files uploaded through the interface are saved under `workspace/` and are excluded from Git by `.gitignore`.
+Or double-click `run_adept_ui.bat` after installing the dependencies.
 
-## 2. Command-line interface
+### Linux / macOS
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+pip install -r requirements-ui.txt
+streamlit run app.py
+```
+
+The browser opens the local ADEPT workspace. Uploaded study files are saved under `workspace/` and are excluded from Git.
+
+## 2. Quick checks and command-line tools
 
 ```bash
 python run_adept.py doctor
 python run_adept.py quickcheck
 python run_adept.py phenotype --help
 python run_adept.py calculate-pp --help
+python run_adept.py pair-summary --help
+python run_adept.py report --help
 python run_adept.py run --config config_templates/hcu_vcf.template.json --manifest-only
 ```
 
@@ -54,28 +57,25 @@ The final command is a template example only. Replace all placeholder paths and 
 
 | Component | Location | Purpose |
 |---|---|---|
-| Web workspace | `app.py` | Project setup, file intake, workflow guidance, execution and output review |
-| Genomic engine | `mating_engine/` | Existing genotype processing, kernel, screening, calibration and allocation routines |
+| Web workspace | `app.py` | Project setup, file intake, workflows, advanced results and report generation |
+| Genomic engine | `mating_engine/` | Existing genotype processing, kernels, screening, calibration and allocation routines |
+| SNP-pair post-processing | `mating_engine/pair_results.py` | Five-of-five summary of completed per-pair/per-fold evaluations; no model fitting |
 | Image phenotyping | `image_phenotyping/` | Segmentation inference, ROI masks and %PP calculation |
-| Training runners | `image_phenotyping/training_runners/` | Final handoff runners and seed-specific launch scripts |
-| Research reproducibility | `research_reproducibility/` | Standalone analysis source retained for reference; not auto-run by the UI |
-| Configuration templates | `config_templates/` | Explicit, editable input and protocol settings |
-| Tests | `tests/` | Lightweight synthetic and import checks |
+| Training runners | `image_phenotyping/training_runners/` | Final seed-specific training/evaluation launchers |
+| Joint max-T reference | `research_reproducibility/genetic/` | Frozen 33-contrast results and standalone reproducibility source |
+| Reporting | `reporting/` | English Markdown and HTML reports from existing workspace outputs |
+| Tests | `tests/` | Lightweight synthetic and integration checks |
 | Documentation | `docs/` | Architecture, inputs, statistical protocol and implementation limits |
 
 ## 4. Image phenotyping
 
-The final image-training runners for seeds 42 and 123 are taken from the 2026-12-12 handoff archive. The seed-1024 runner and its model-specific launch scripts are retained in `image_phenotyping/training_runners/seed1024/`.
+The final image-training runners for seeds 42 and 123 are from the 2026-12-12 handoff archive. The seed-1024 runner and its model-specific launch scripts are retained under `image_phenotyping/training_runners/seed1024/`.
 
-The inference path loads a user-supplied compatible checkpoint and predicts the inner-shell ROI. %PP is calculated using the documented inclusive RGB limits:
-
-- R: 60–160
-- G: 30–70
-- B: 60–130
+Inference loads a user-supplied compatible checkpoint and predicts the inner-shell ROI. %PP uses inclusive RGB limits R 60–160, G 30–70 and B 60–130:
 
 `%PP = 100 × purple pixels inside the predicted ROI / all pixels inside the predicted ROI`.
 
-An empty ROI is flagged as `EMPTY_ROI`; it is not converted to a biological zero. Image filename stems are used as sample IDs. Users must verify exact correspondence with genotype IDs before merging the derived phenotype.
+An empty ROI is flagged as `EMPTY_ROI`; it is not converted to a biological zero. Image filename stems are used as sample IDs. Exact ID matching is checked before merging %PP into the phenotype table. Partial merges require explicit confirmation, and the original phenotype file is not overwritten.
 
 Install the optional image stack when needed:
 
@@ -83,50 +83,46 @@ Install the optional image stack when needed:
 pip install -r requirements-segmentation.txt
 ```
 
-The `full` architecture requires a PyTorch/CUDA-compatible `mamba-ssm` installation. The package does not include study images, masks, or trained model weights.
+The Full architecture requires a PyTorch/CUDA-compatible `mamba-ssm` installation. The package does not include study images, masks, or trained model weights.
 
-## 5. Genomic analysis
+## 5. Joint max-T results
 
-The interface builds an explicit JSON configuration and can generate an input/capability preflight manifest before a full run. The current orchestration driver is retained from the existing ADEPT source package, with conservative default settings aligned to the final study protocol where supported.
+The Advanced Results page displays the frozen manuscript 33-contrast max-T result table and its metadata. The 20,000-replicate bootstrap is not rerun when the page opens. These results belong to the original study populations and must not be transferred to a new dataset. The max-T table is not the complete admission rule; the positive mean increment and 16/20 development-partition criterion are also required.
 
-Important settings in the current templates include:
+The standalone source is retained at `research_reproducibility/genetic/adept_13_joint_maxT.py`. Individual-level prediction archives are intentionally not redistributed. See `research_reproducibility/genetic/source_archives/README.md` before running it.
 
-- 80% development / 20% held-out test split;
-- 20 repeated development partitions;
-- 80% positive-partition threshold;
-- 10,000 bootstrap replicates for the existing marginal-bootstrap interface;
-- 100 conditional calibration replicates per target–scenario cell when calibration is explicitly enabled;
-- `MULT_t` as the primary epistatic kernel;
-- single-trait analysis and no multi-trait allocation.
+## 6. SNP-pair results
 
-The standalone 33-contrast joint max-T reproducibility source is retained in `research_reproducibility/genetic/`. The current web interface does not silently launch the 20,000-replicate joint max-T analysis. The separate source must be run with its required study inputs and environment when that analysis is needed.
+The Advanced Results page accepts an existing per-pair/per-fold CSV and applies the five-of-five positive predictive-increment rule. It does not rerun SNP nomination, REML, cross-validation, or bootstrap. Formal interchromosomal MULT routing requires an explicit trans-chromosomal indicator and is still conditional on trait-level aggregate epistasis admission.
 
-## 6. Biological mating safeguards
+```bash
+python run_adept.py pair-summary --input path/to/per_pair_per_fold.csv --out path/to/pair_summary
+```
 
-The integrated mating path requires both:
+Five-of-five retention is predictive prioritisation, not pair-level significance or FDR-controlled discovery.
 
-1. a separate breeding-candidate genotype panel; and
-2. an explicit sex-assignment file.
+## 7. Genomic analysis and biological safeguards
 
-ADEPT will not fabricate sire/dam labels or arbitrarily divide an unsexed population. The current integrated path exposes exploratory single-trait allocation only. Multi-trait selection-index allocation is not implemented and is refused rather than approximated.
+The interface generates an explicit JSON configuration and can create an input/capability preflight manifest before a full run. Important protocol settings include 80% development / 20% held-out test, 20 repeated development partitions, a 16/20 positive-partition criterion, and `MULT_t` as the primary epistatic kernel. Calibration remains opt-in for a new dataset; negative screens without a matching calibration are labelled `UNCALIBRATED`.
 
-## 7. Data privacy and repository hygiene
+Biological mating requires both a separate breeding-candidate genotype panel and an explicit sex-assignment file. ADEPT does not fabricate sire/dam labels or divide an unsexed population. The current integrated path exposes exploratory single-trait allocation only. Multi-trait selection-index allocation is not implemented and is refused rather than approximated.
+
+## 8. English project reports
+
+Run Center can generate Markdown and HTML reports from the files already present in a project workspace. This reporting step does not rerun analysis.
+
+```bash
+python run_adept.py report --project-root workspace/My_Breeding_Project
+```
+
+## 9. Data privacy and repository hygiene
 
 - No study genotype, phenotype, shell image, annotation mask, model checkpoint, or private analysis output is bundled.
 - Runtime uploads and results are stored under `workspace/`.
-- `.gitignore` excludes workspace data, checkpoints, caches, logs, and common large data formats.
+- `.gitignore` excludes workspace data, checkpoints, caches, logs, and common large data formats while explicitly including the frozen aggregate max-T reference outputs.
 - Do not commit identifiable or unpublished study data to a public GitHub repository.
+- A software license has not yet been selected. Public repository visibility does not automatically grant reuse rights; choose a license only after confirming code ownership and third-party obligations.
 
-## 8. Versioning
+## 10. Versioning
 
-This preview is an independent successor package assembled from the previous source-only release and later final handoff files. The original v1.1.0 archive should be retained separately. Do not overwrite the previous GitHub repository until this preview has been reviewed.
-
-See:
-
-- `docs/IMPLEMENTATION_STATUS.md`
-- `docs/STATISTICAL_PROTOCOL.md`
-- `docs/INPUT_CONTRACT.md`
-- `docs/IMAGE_PHENOTYPING.md`
-- `docs/SYSTEM_ARCHITECTURE.md`
-- `docs/AGENT_WORKFLOW.md`
-- `docs/GITHUB_UPLOAD.md`
+The original v1.1.0 archive should be retained separately. ADEPT 2.0 is an independent successor package assembled from the preview integration, final image-segmentation handoff sources, and frozen aggregate genetic results. See `CHANGELOG.md`, `docs/IMPLEMENTATION_STATUS.md`, and `docs/BUILD_VERIFICATION.md`.

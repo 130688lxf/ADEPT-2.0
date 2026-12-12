@@ -30,3 +30,5 @@ Replace `YOUR_ACCOUNT` with your GitHub username and create the empty repository
 - Upload the **extracted project contents**, not only the ZIP file, so that GitHub can display the source tree and README.
 - Do not upload study genotypes, phenotypes, images, masks, checkpoints, or private result files to a public repository.
 - This package is labelled `2.0.0-preview.1`; keep the preview label until the remaining integration and regression work is completed.
+
+For updating the already-created `130688lxf/ADEPT-2.0` repository with a newer package, follow `GITHUB_UPDATE.md`. Do not run `git init` again in the existing local repository.

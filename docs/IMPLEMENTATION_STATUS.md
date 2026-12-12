@@ -2,45 +2,45 @@
 
 ## Release identity
 
-- Version: `2.0.0-preview.1`
-- Type: initial integrated prototype
-- User interface: English
-- Primary goal: carry forward existing research code and expose the main workflows through one local web workspace.
+- Version: `2.0.0`
+- Type: initial integrated research-software release
+- Interface and documentation: English
+- Execution model: local Streamlit workspace plus command-line tools
 
-## Included
+## Integrated in this release
 
-- Existing single-trait genomic orchestration driver and capability/provenance manifest.
-- Existing genotype processing, additive/dominance/epistatic kernel, screening, calibration, and allocation helpers.
-- Conservative default configuration values aligned to the final manuscript where the existing driver exposes matching parameters.
-- A Streamlit workspace for project setup, uploads, input checks, preflight manifest generation, explicit analysis launch, and output review.
-- Final seed-42 and seed-123 image segmentation runners from the 2026-12-12 handoff archive.
-- Seed-1024 runner and model-specific shell launchers from the handoff archive.
-- Checkpoint-based inference and %PP calculation.
-- Standalone joint max-T reproducibility source retained separately from the interactive driver.
-- English documentation, configuration templates, launch scripts, and synthetic tests.
-- Biological mating safeguards: a separate breeding panel and explicit sex assignments are required; the engine does not fabricate parental sex groups.
+- Existing ADEPT trait-wise genomic orchestration, capability checks, provenance manifest, kernel and allocation helpers.
+- English Streamlit workspace for project creation, data intake, image phenotyping, genomic preflight/run, advanced results, output review, and project reporting.
+- Final image-segmentation runners from the 2026-12-12 handoff: seed 42, seed 123, and seed 1024. The seed-specific runner files were copied from the final handoff package, not from earlier draft runners.
+- Checkpoint-based inference and the documented %PP calculation using inclusive RGB bounds R 60–160, G 30–70, B 60–130.
+- Exact sample-ID merge checks for image-derived %PP. Partial merges require explicit user confirmation; the original phenotype table is never overwritten.
+- Frozen manuscript 33-contrast joint max-T result table and metadata, displayed read-only. The 20,000-replicate bootstrap is not rerun during installation, testing, or UI display.
+- Standalone max-T reproducibility source. Individual-level input archives are not redistributed; users must supply authorised copies to run the script.
+- SNP-pair per-fold result post-processor implementing the fixed five-of-five positive predictive-increment rule. It does not refit models or rerun candidate nomination.
+- English Markdown/HTML project report generation from existing workspace outputs.
+- Biological mating safeguards: a separate breeding-candidate panel and explicit sex assignments are required. Multi-trait allocation is refused rather than approximated.
 
-## Not claimed as complete
+## Explicit limitations
 
-- The web interface is an orchestration layer around existing research scripts; it does not reimplement every manuscript analysis in a single unified engine.
-- The 33-contrast joint max-T analysis is retained as a standalone reproducibility script and is not automatically executed by the web interface.
-- The complete SNP-pair discovery and five-fold validation pipeline is not yet fully orchestrated from the web interface.
-- Multi-trait selection-index allocation is not implemented and is not approximated.
-- Prospective F1 validation requires the appropriate independent family data and a separately validated workflow.
-- End-to-end inference using the user's trained Full checkpoint has not been run in this packaging environment.
-- The complete 1,033-image dataset, all reference masks, and all final model checkpoints were not available in the handoff package; the software therefore does not bundle them.
-- The Full Mamba2 model requires a compatible PyTorch/CUDA/Mamba installation and a matching checkpoint.
-- No universal species validation is claimed. Input-format compatibility alone does not establish biological validity for a new species or population.
+- The current interface is an orchestration and review layer around existing research modules; it is not a fully validated commercial platform or a universally validated species-independent system.
+- The archived max-T table applies only to the original manuscript populations. It must not be used as an inferential result for a new population. For a new dataset, new fitted prediction archives and the corresponding analysis are required.
+- The final component-admission rule requires the combination of positive mean predictive increment, at least 16/20 positive development partitions, and a positive simultaneous max-T lower confidence bound. The max-T table displayed in the interface is only one part of this rule.
+- SNP-pair processing in the interface summarises an existing per-pair/per-fold CSV. Full candidate discovery and model fitting remain a separate, explicitly initiated research workflow; they are not launched by default.
+- Five-of-five pair retention is predictive prioritisation, not pair-level statistical significance or FDR control. Formal routing additionally depends on trait-level aggregate epistasis admission.
+- The Full Mamba2 model requires a compatible PyTorch/CUDA/Mamba environment and a matching user-supplied checkpoint. Model weights and study images are not bundled.
+- The complete 1,033-image study dataset, masks, and all trained checkpoints are not included.
+- The manuscript Arabidopsis FRI × FLC locus-specific interaction analysis is not exposed as a generic trait-wise workflow in this release.
+- Prospective F1 validation requires the independent family records and remains a separate workflow.
+- Multi-trait selection-index allocation is not implemented.
+- A software license has not been selected in this package. Public repository visibility does not by itself grant reuse rights; the authors should select a license after confirming code ownership and third-party obligations.
 
-## Lightweight packaging checks
+## Lightweight verification performed for this package
 
-The package is prepared for static syntax compilation and source inventory checks only. No large-scale calibration, bootstrap, max-T, genotype, image-training, or inference computation is launched during packaging. Previously completed research runs are not repeated.
+- Python source compilation.
+- Unit tests for the five-fold SNP-pair post-processor.
+- Integrity checks for the frozen 33-contrast max-T table and metadata.
+- Unit test for Markdown/HTML project report generation.
+- Existing synthetic smoke tests for genomic module imports, NOIA coding, haplotype conversion, and %PP calculation.
+- Static review of app navigation and CLI parser.
 
-## Recommended next development steps
-
-1. Review the UI and file contracts with the project team.
-2. Confirm the exact final genetic engine files to be promoted from the research working directories.
-3. Wire the standalone SNP-pair and joint max-T workflows into a task manager without changing their statistical definitions.
-4. Add persistent run records and resumable execution.
-5. Validate the Full checkpoint inference on a small, user-selected image subset in the target CUDA environment.
-6. Add integration and regression tests against archived expected outputs before declaring a stable public release.
+No large-scale calibration, 20,000-replicate bootstrap, genomic model fitting, SNP discovery, image training, or full-checkpoint inference was run during this integration pass.

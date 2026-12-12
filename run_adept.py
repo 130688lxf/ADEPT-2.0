@@ -104,6 +104,21 @@ def cmd_pp(args):
     return subprocess.call(cmd, cwd=str(ROOT))
 
 
+def cmd_pair_summary(args):
+    from mating_engine.pair_results import summarise_pair_file
+    audit = summarise_pair_file(args.input, args.out)
+    print(json.dumps(audit, indent=2))
+    return 0
+
+
+def cmd_report(args):
+    from reporting.report_builder import build_project_report
+    md_path, html_path = build_project_report(args.project_root, args.out)
+    print(f"Markdown report: {md_path}")
+    print(f"HTML report: {html_path}")
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(prog="ADEPT", description="ADEPT genomic breeding decision-support system")
     sub = p.add_subparsers(dest="command", required=True)
@@ -148,6 +163,17 @@ def main():
     pp.add_argument("--image-width", type=int, default=688)
     pp.add_argument("--flat", action="store_true")
     pp.set_defaults(func=cmd_pp)
+
+    ps = sub.add_parser("pair-summary", help="summarise an existing five-fold per-pair CSV; no model fitting")
+    ps.add_argument("--input", required=True, help="Existing per-pair/per-fold result CSV")
+    ps.add_argument("--out", required=True, help="Output directory")
+    ps.set_defaults(func=cmd_pair_summary)
+
+    rp = sub.add_parser("report", help="build an English report from existing project workspace outputs")
+    rp.add_argument("--project-root", required=True)
+    rp.add_argument("--out", default=None)
+    rp.set_defaults(func=cmd_report)
+
     args = p.parse_args()
     return args.func(args)
 
