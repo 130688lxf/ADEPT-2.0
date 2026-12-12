@@ -1,0 +1,5 @@
+# Optional packages needed only when training/running the comparison baselines.
+segmentation-models-pytorch==0.3.4
+transformers>=4.38
+# nnU-Net v2 is an optional external baseline:
+# nnunetv2

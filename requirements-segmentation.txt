@@ -1,0 +1,13 @@
+# Core dependencies for segmentation training/inference and %PP calculation.
+# Install a PyTorch build that matches the target machine's CUDA/runtime.
+torch>=2.2
+torchvision>=0.17
+numpy>=1.23
+pandas>=1.5
+scipy>=1.9
+scikit-learn>=1.2
+Pillow>=9.0
+
+# Required for the selected U-Net + ACPM + FFE + Mamba model (full).
+# Install a build compatible with the installed PyTorch/CUDA combination.
+mamba-ssm
