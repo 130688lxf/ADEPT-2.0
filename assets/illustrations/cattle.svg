@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title desc">
+<title id="title">Cattle illustration</title><desc id="desc">A friendly stylised dairy cow in side profile with brown patches.</desc>
+<defs>
+ <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffefa"/><stop offset="1" stop-color="#e9edf0"/></linearGradient>
+ <linearGradient id="brown" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a96d43"/><stop offset="1" stop-color="#74452f"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<ellipse cx="241" cy="408" rx="155" ry="18" fill="#5f594d" opacity=".13" filter="url(#shadow)"/>
+<path d="M112 215 C104 177 127 147 166 143 L299 151 C336 156 358 185 358 236 L348 312 C339 342 307 357 260 358 L153 351 C116 340 97 306 102 265Z" fill="url(#coat)" stroke="#58616c" stroke-width="6"/>
+<path d="M119 199 C128 163 163 152 192 164 C213 175 209 209 186 230 C161 250 131 243 119 222Z" fill="url(#brown)"/>
+<path d="M247 158 C279 142 324 165 339 196 C351 222 327 243 299 239 C272 235 252 215 247 158Z" fill="url(#brown)"/>
+<path d="M224 267 C254 247 303 254 331 282 C341 312 321 339 284 343 C249 340 218 310 224 267Z" fill="url(#brown)"/>
+<path d="M331 194 C358 178 393 190 407 219 C420 247 400 280 370 281 L337 266 C348 242 344 214 331 194Z" fill="url(#coat)" stroke="#58616c" stroke-width="6"/>
+<path d="M369 207 Q384 177 401 183 Q403 204 386 219Z" fill="#b77c56" stroke="#754c39" stroke-width="4"/>
+<path d="M372 204 Q368 177 348 177 Q347 197 362 214Z" fill="#b77c56" stroke="#754c39" stroke-width="4"/>
+<ellipse cx="403" cy="251" rx="24" ry="19" fill="#e7a7a0" stroke="#8d5e59" stroke-width="5"/>
+<circle cx="396" cy="249" r="3.5" fill="#8a5553"/><circle cx="411" cy="249" r="3.5" fill="#8a5553"/>
+<path d="M139 333 L136 389 Q135 402 150 403 L171 403 Q182 400 176 387 L176 344Z" fill="#e9edf0" stroke="#58616c" stroke-width="5"/>
+<path d="M283 343 L286 390 Q287 403 301 403 L323 403 Q334 400 326 387 L318 339Z" fill="#e9edf0" stroke="#58616c" stroke-width="5"/>
+<path d="M347 343 L351 389 Q352 402 366 402 L386 401 Q398 398 390 385 L379 328Z" fill="#f6f7f7" stroke="#58616c" stroke-width="5"/>
+<path d="M106 224 C78 229 80 268 96 288" fill="none" stroke="#74452f" stroke-width="7" stroke-linecap="round"/>
+<path d="M96 288 Q81 302 88 315" fill="none" stroke="#74452f" stroke-width="8" stroke-linecap="round"/>
+<circle cx="376" cy="226" r="7" fill="#2f3540"/><circle cx="378" cy="223" r="2.5" fill="#fff"/>
+<path d="M140 389 L140 404 M177 389 L177 404 M289 389 L289 404 M327 389 L327 404 M352 389 L352 404 M391 386 L391 403" stroke="#58616c" stroke-width="5" stroke-linecap="round"/>
+</svg>

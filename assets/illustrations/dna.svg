@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title desc">
+<title id="title">Genomics illustration</title><desc id="desc">A stylised DNA double helix with connected base pairs.</desc>
+<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8064db"/><stop offset="1" stop-color="#4e8ed8"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55c2b0"/><stop offset="1" stop-color="#3d91b7"/></linearGradient></defs>
+<path d="M130 55 C370 145 110 335 350 425" fill="none" stroke="url(#a)" stroke-width="22" stroke-linecap="round"/><path d="M350 55 C110 145 370 335 130 425" fill="none" stroke="url(#b)" stroke-width="22" stroke-linecap="round"/>
+<g stroke="#9aa4d8" stroke-width="11" stroke-linecap="round"><path d="M174 83 L306 83"/><path d="M211 143 L269 143"/><path d="M224 204 L256 204"/><path d="M224 276 L256 276"/><path d="M211 337 L269 337"/><path d="M174 397 L306 397"/></g>
+<g fill="#fff" stroke="#d8dcf1" stroke-width="5"><circle cx="130" cy="55" r="15"/><circle cx="350" cy="55" r="15"/><circle cx="130" cy="425" r="15"/><circle cx="350" cy="425" r="15"/></g>
+</svg>

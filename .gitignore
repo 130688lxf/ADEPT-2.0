@@ -72,3 +72,7 @@ workspace/
 !research_reproducibility/genetic/results/*.csv
 !research_reproducibility/genetic/results/*.json
 !research_reproducibility/genetic/results/*.xlsx
+
+# Keep the two project-supplied decorative shell photographs in the source repository.
+!assets/images/user_purple_nacre_shell.png
+!assets/images/user_mussel_pearl_composite.png

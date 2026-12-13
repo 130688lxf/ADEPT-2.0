@@ -1,13 +1,19 @@
 # ADEPT 2.0
 
 **An Intelligent Genomic Breeding Decision-Support Agent**  
-Version: `2.0.0`  
+Version: `2.0.0-preview.3`  
 Interface and documentation language: English
 
 ADEPT connects image-derived phenotype extraction, genotype capability checks, trait-wise genomic evaluation, SNP-pair result review, and constrained single-trait mating workflows through a local web interface and reusable command-line modules.
 
 > **Research-software scope**  
 > ADEPT 2.0 is an initial integrated research-software release. It carries forward existing study code and adds a unified workspace, frozen max-T result review, five-fold SNP-pair post-processing, and English project reports. It is not a validated commercial platform or a universally validated species-independent product. Read `docs/IMPLEMENTATION_STATUS.md` before interpreting outputs.
+
+## 1. Interface design and image assets
+
+The interface uses a pearl-violet, deep-indigo, and cool-blue visual system. The Overview and relevant workflow pages use the two original mussel photographs supplied by the project user. Both image files are bundled at their original pixel dimensions and displayed with their intrinsic aspect ratios; they are not stretched or cropped. Additional species and workflow visuals are original vector illustrations (rice, pig, cattle, DNA, upload, and reporting) created specifically for interface decoration. The cattle illustration does not indicate a cattle-specific analysis workflow. See `assets/IMAGE_CREDITS.md` for provenance and scientific-use boundaries.
+
+The Data Intake page is organised into four guided tabs (Phenotype, Genotype, Breeding inputs, and Validate data). Image Phenotyping has separate Upload & configure and Results & merge tabs. Buttons, file-upload areas, cards, status panels, and workflow cues use consistent styling and restrained motion effects. All interface text remains in English.
 
 ## 1. Start the web interface
 

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title desc">
+<title id="title">Rice plant illustration</title><desc id="desc">A stylised rice plant with golden panicles and green leaves.</desc>
+<defs>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8bcf91"/><stop offset="1" stop-color="#27866d"/></linearGradient>
+ <linearGradient id="grain" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffe9a0"/><stop offset="1" stop-color="#d99b35"/></linearGradient>
+ <linearGradient id="stem" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#579b62"/><stop offset="1" stop-color="#226c58"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<ellipse cx="240" cy="426" rx="116" ry="14" fill="#547f65" opacity=".12" filter="url(#shadow)"/>
+<path d="M236 414 C225 320 228 210 251 73" fill="none" stroke="url(#stem)" stroke-width="9" stroke-linecap="round"/>
+<path d="M238 412 C202 313 133 252 48 236 C89 314 148 368 238 412Z" fill="url(#leaf)" stroke="#27745e" stroke-width="4"/>
+<path d="M241 409 C266 314 344 258 432 257 C381 337 318 385 241 409Z" fill="url(#leaf)" stroke="#27745e" stroke-width="4"/>
+<path d="M236 353 C186 273 165 191 183 127 C231 198 247 277 236 353Z" fill="#69b97c" stroke="#27745e" stroke-width="4"/>
+<path d="M249 348 C280 257 331 205 385 196 C355 271 308 324 249 348Z" fill="#5aa975" stroke="#27745e" stroke-width="4"/>
+<path d="M251 77 C273 95 301 114 323 145 M252 80 C226 106 208 133 196 166 M253 81 C295 76 332 85 362 105" fill="none" stroke="#b9842f" stroke-width="5" stroke-linecap="round"/>
+<g fill="url(#grain)" stroke="#c18a30" stroke-width="2">
+ <ellipse cx="323" cy="145" rx="10" ry="19" transform="rotate(-38 323 145)"/><ellipse cx="342" cy="161" rx="10" ry="19" transform="rotate(-38 342 161)"/><ellipse cx="359" cy="179" rx="10" ry="19" transform="rotate(-38 359 179)"/><ellipse cx="374" cy="197" rx="10" ry="18" transform="rotate(-38 374 197)"/>
+ <ellipse cx="301" cy="126" rx="10" ry="19" transform="rotate(-38 301 126)"/><ellipse cx="282" cy="109" rx="10" ry="18" transform="rotate(-38 282 109)"/><ellipse cx="264" cy="95" rx="10" ry="17" transform="rotate(-38 264 95)"/>
+ <ellipse cx="196" cy="166" rx="10" ry="18" transform="rotate(36 196 166)"/><ellipse cx="181" cy="186" rx="10" ry="18" transform="rotate(36 181 186)"/><ellipse cx="171" cy="207" rx="10" ry="18" transform="rotate(36 171 207)"/><ellipse cx="165" cy="229" rx="10" ry="18" transform="rotate(36 165 229)"/>
+ <ellipse cx="215" cy="143" rx="10" ry="18" transform="rotate(36 215 143)"/><ellipse cx="231" cy="123" rx="10" ry="18" transform="rotate(36 231 123)"/><ellipse cx="247" cy="105" rx="10" ry="17" transform="rotate(36 247 105)"/>
+ <ellipse cx="362" cy="105" rx="10" ry="18" transform="rotate(-68 362 105)"/><ellipse cx="384" cy="112" rx="10" ry="18" transform="rotate(-68 384 112)"/><ellipse cx="403" cy="123" rx="10" ry="17" transform="rotate(-68 403 123)"/>
+</g>
+<g fill="none" stroke="#b7e0a6" stroke-width="3" opacity=".8"><path d="M236 401 C178 327 111 277 69 253"/><path d="M245 397 C301 328 365 286 410 274"/><path d="M237 345 C215 265 198 194 187 145"/></g>
+</svg>

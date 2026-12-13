@@ -2,15 +2,17 @@
 
 ## Release identity
 
-- Version: `2.0.0`
+- Version: `2.0.0-preview.2`
 - Type: initial integrated research-software release
 - Interface and documentation: English
+- Visual design: pearl-white / deep-teal / nacre-violet theme with local mussel and pearl imagery
 - Execution model: local Streamlit workspace plus command-line tools
 
-## Integrated in this release
+## Integrated in this preview
 
 - Existing ADEPT trait-wise genomic orchestration, capability checks, provenance manifest, kernel and allocation helpers.
 - English Streamlit workspace for project creation, data intake, image phenotyping, genomic preflight/run, advanced results, output review, and project reporting.
+- Refreshed interface with a pearl-themed hero banner, local shell / pearl imagery, clearer page headers, upload cards, metric cards, and responsive styling. Decorative AI-generated imagery is explicitly documented as non-scientific.
 - Final image-segmentation runners from the 2026-12-12 handoff: seed 42, seed 123, and seed 1024. The seed-specific runner files were copied from the final handoff package, not from earlier draft runners.
 - Checkpoint-based inference and the documented %PP calculation using inclusive RGB bounds R 60–160, G 30–70, B 60–130.
 - Exact sample-ID merge checks for image-derived %PP. Partial merges require explicit user confirmation; the original phenotype table is never overwritten.

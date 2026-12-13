@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title desc">
+<title id="title">Duroc pig illustration</title><desc id="desc">A friendly, stylised pink pig in side profile.</desc>
+<defs>
+ <linearGradient id="skin" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffd1cf"/><stop offset=".55" stop-color="#f3a7a6"/><stop offset="1" stop-color="#dc828b"/></linearGradient>
+ <linearGradient id="ear" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f7b8ba"/><stop offset="1" stop-color="#d97882"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<ellipse cx="239" cy="408" rx="151" ry="18" fill="#9b6470" opacity=".13" filter="url(#shadow)"/>
+<path d="M108 215 C80 194 77 158 93 130 C117 139 138 160 144 184Z" fill="url(#ear)" stroke="#b76b78" stroke-width="5"/>
+<path d="M115 185 C104 164 104 149 111 140 C127 153 133 165 136 183Z" fill="#d97f88" opacity=".8"/>
+<path d="M310 202 C326 177 355 168 374 184 C357 204 339 214 319 219Z" fill="url(#ear)" stroke="#b76b78" stroke-width="5"/>
+<path d="M112 225 C120 167 183 135 266 151 C328 163 370 207 368 268 C366 326 317 364 237 365 C166 366 113 324 105 274Z" fill="url(#skin)" stroke="#b86e78" stroke-width="6"/>
+<path d="M320 222 C361 209 405 221 418 249 C431 277 411 305 375 309 L342 303 C354 276 345 246 320 222Z" fill="url(#skin)" stroke="#b86e78" stroke-width="6"/>
+<ellipse cx="405" cy="268" rx="30" ry="24" fill="#e88e98" stroke="#b86e78" stroke-width="5"/>
+<ellipse cx="396" cy="266" rx="5" ry="8" fill="#a85665"/><ellipse cx="414" cy="266" rx="5" ry="8" fill="#a85665"/>
+<path d="M155 338 L151 388 Q150 401 165 402 L188 402 Q199 399 193 386 L190 348Z" fill="#e8959b" stroke="#b86e78" stroke-width="5"/>
+<path d="M284 347 L288 389 Q289 402 304 402 L327 401 Q338 398 331 385 L319 344Z" fill="#e8959b" stroke="#b86e78" stroke-width="5"/>
+<path d="M112 245 C82 236 75 258 91 273 C105 287 91 301 77 291" fill="none" stroke="#b86e78" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="302" cy="223" rx="10" ry="12" fill="#402b3b"/><circle cx="305" cy="219" r="3" fill="#fff"/>
+<path d="M344 187 Q355 167 371 179 Q363 199 350 204Z" fill="#f8d6d2" stroke="#b86e78" stroke-width="4"/>
+<path d="M172 299 Q224 329 285 305" fill="none" stroke="#d77f89" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+<path d="M149 388 L149 404 M190 388 L190 404 M289 389 L289 404 M332 387 L332 404" stroke="#9c5966" stroke-width="5" stroke-linecap="round"/>
+</svg>
